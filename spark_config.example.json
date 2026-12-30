@@ -1,0 +1,15 @@
+{
+  "friends": [
+    "好友昵称1",
+    "好友昵称2"
+  ],
+  "groupNames": [
+    "群聊昵称1"
+  ],
+  "forceSend": false,
+  "pushToken": "",
+  "notifyEveryTime": false,
+  "glmApiKey": "",
+  "glmModel": "glm-4.7-flash",
+  "useAiCopywriting": true
+}
