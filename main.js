@@ -49,6 +49,9 @@ let notifyEveryTime = config.notifyEveryTime; // false=仅失败/异常时推送
 let glmApiKey = config.useAiCopywriting ? config.glmApiKey : ""; // 智谱免费 API Key，留空则用本地词库
 let glmModel = config.glmModel;     // 默认 glm-4.7-flash（智谱官方免费模型）
 let quickWords = ["续火花", "早点睡", "晚安", "哈欠", "赞"];
+// 屏幕分辨率自适应缩放因子（基准分辨率 720x1600，在该分辨率下比例=1，与原实测坐标完全一致）
+let SCALE_X = device.width / 720.0;
+let SCALE_Y = device.height / 1600.0;
 
 // 本地文本文件记录今日已发名单
 let logPath = "/storage/emulated/0/脚本/spark_sent_log.txt";
@@ -97,7 +100,7 @@ function findBottomTabs() {
     let tabs = [];
     for (let i = 0; i < frames.size(); i++) {
         let b = frames.get(i).bounds();
-        if (frames.get(i).clickable() && b.width() >= 140 && b.width() <= 148 && Math.abs(b.top - 1503) < 20 && b.height() >= 90 && b.height() <= 105) {
+        if (frames.get(i).clickable() && b.width() >= 140 * SCALE_X && b.width() <= 148 * SCALE_X && Math.abs(b.top - 1503 * SCALE_Y) < 20 * SCALE_Y && b.height() >= 90 * SCALE_Y && b.height() <= 105 * SCALE_Y) {
             tabs.push(frames.get(i));
         }
     }
@@ -134,7 +137,7 @@ function initToListTop() {
     // 下拉归顶 6 次
     for (let k = 0; k < 6; k++) {
         if (inChatWindow()) return false;
-        swipe(360, 450, 360, 950, 300);
+        swipe(Math.round(360 * SCALE_X), Math.round(450 * SCALE_Y), Math.round(360 * SCALE_X), Math.round(950 * SCALE_Y), 300);
         sleep(1000);
     }
     sleep(1800);
@@ -160,7 +163,7 @@ function descMatchName(d, targetName) {
     return nextCh === "," || nextCh === "，" || nextCh === "[" || /[0-9]/.test(nextCh);
 }
 
-// 一次抓出当前屏幕正中间所有完整的会话整行（宽720、高135的正常Button），按从上到下排序
+// 一次抓出当前屏幕正中间所有完整的会话整行（按屏幕比例换算后对应正常Button行高），按从上到下排序
 function collectVisibleRows() {
     let list = [];
     let bs = className("android.widget.Button").find();
@@ -168,7 +171,7 @@ function collectVisibleRows() {
         let b = bs.get(i);
         let r = b.bounds();
         let h = r.bottom - r.top;
-        if (b.clickable() && h >= 115 && h <= 150 && r.top >= 330 && r.bottom <= 1390) {
+        if (b.clickable() && h >= 115 * SCALE_Y && h <= 150 * SCALE_Y && r.top >= 330 * SCALE_Y && r.bottom <= 1390 * SCALE_Y) {
             let d = b.desc();
             if (d) list.push({ desc: d, top: r.top, btn: b });
         }
@@ -551,7 +554,7 @@ try {
                 } else {
                     // 当前屏幕没有待办目标 → 向下小步滚约2行（相邻屏重叠4行以上，不漏人）
                     let prevTopDesc = rows.length > 0 ? rows[0].desc : "";
-                    swipe(360, 1080, 360, 780, 400);
+                    swipe(Math.round(360 * SCALE_X), Math.round(1080 * SCALE_Y), Math.round(360 * SCALE_X), Math.round(780 * SCALE_Y), 400);
                     sleep(1800);
                     scrollCount++;
 
@@ -603,3 +606,4 @@ if (pushToken && (notifyEveryTime || failList.length > 0 || pending.length > 0 |
 }
 toast("本轮续火花执行完毕");
 alert("续火花执行报告", summary);
+//（注：内容由AI生成）
